@@ -539,10 +539,14 @@
         {
             $after = null;
             $prevAfter = null;
+            $pageIndex = 1;
             do {
                 if (!$this->updatePaginationQuery($query, $after, $prevAfter)) {
+                    $this->logWarning("Pagination loop stopped: cursor unchanged ({$after}) for {$endpoint}");
                     break;
                 }
+
+                $this->logInfo("Fetching page {$pageIndex} for {$endpoint}" . ($after ? " (cursor: {$after})" : ""));
 
                 $response = $this->performRequest(
                     method: 'GET',
@@ -553,12 +557,15 @@
                 );
 
                 $data = json_decode($response->getBody()->getContents(), true);
+                $rowCount = count($data['data'] ?? []);
+                $this->logInfo("Received page {$pageIndex} for {$endpoint} with {$rowCount} items.");
 
                 if (!empty($data['data'])) {
                     $callback($data['data']);
                 }
 
                 $after = $data['paging']['cursors']['after'] ?? null;
+                $pageIndex++;
             } while ($after && count($data['data'] ?? []) > 0);
         }
 
