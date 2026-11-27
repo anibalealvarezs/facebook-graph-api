@@ -534,7 +534,8 @@
             callable    $callback,
             string      $endpoint,
             array       $query = [],
-            TokenSample $tokenSample = TokenSample::USER
+            TokenSample $tokenSample = TokenSample::USER,
+            bool        $strictPagination = false
         ): void
         {
             $after = null;
@@ -543,6 +544,9 @@
             do {
                 if (!$this->updatePaginationQuery($query, $after, $prevAfter)) {
                     $this->logWarning("Pagination loop stopped: cursor unchanged ({$after}) for {$endpoint}");
+                    if ($strictPagination) {
+                        throw new \RuntimeException('Provider pagination did not advance; the result may be incomplete.');
+                    }
                     break;
                 }
 
@@ -557,6 +561,9 @@
                 );
 
                 $data = json_decode($response->getBody()->getContents(), true);
+                if ($strictPagination && (!is_array($data) || !isset($data['data']) || !is_array($data['data']))) {
+                    throw new \RuntimeException('Provider returned an incomplete asset page.');
+                }
                 $rowCount = count($data['data'] ?? []);
                 $this->logInfo("Received page {$pageIndex} for {$endpoint} with {$rowCount} items.");
 
@@ -902,6 +909,7 @@
             array   $permissions = [],
             int     $limit = 100,
             ?string $fields = null,
+            bool    $strictPagination = false,
         ): array
         {
             $pages = [];
@@ -913,6 +921,7 @@
                 permissions: $permissions,
                 limit: $limit,
                 fields: $fields,
+                strictPagination: $strictPagination,
             );
 
             return ['data' => $pages];
@@ -933,6 +942,7 @@
             array    $permissions = [],
             int      $limit = 100,
             ?string  $fields = null,
+            bool     $strictPagination = false,
         ): void
         {
             $fieldsString = $fields;
@@ -950,6 +960,7 @@
                 callback: $callback,
                 endpoint: "{$userId}/accounts",
                 query: ['limit' => min($limit, 100), 'fields' => $fieldsString],
+                strictPagination: $strictPagination,
             );
         }
 
@@ -1057,6 +1068,7 @@
             string  $userId,
             int     $limit = 100,
             ?string $fields = null,
+            bool    $strictPagination = false,
         ): array
         {
             $accounts = [];
@@ -1067,6 +1079,7 @@
                 userId: $userId,
                 limit: $limit,
                 fields: $fields,
+                strictPagination: $strictPagination,
             );
 
             return ['data' => $accounts];
@@ -1085,12 +1098,14 @@
             string   $userId,
             int      $limit = 100,
             ?string  $fields = null,
+            bool     $strictPagination = false,
         ): void
         {
             $this->fetchAllAndProcess(
                 callback: $callback,
                 endpoint: "{$userId}/adaccounts",
                 query: ['limit' => min($limit, 100), 'fields' => $fields ?: AdAccountPermission::DEFAULT->fields()],
+                strictPagination: $strictPagination,
             );
         }
 
