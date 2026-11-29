@@ -18,7 +18,7 @@ enum AdsetPermission: string
 
     public function insightsFields(MetricSet $set = MetricSet::BASIC): string
     {
-        $basic = 'spend,impressions,reach,clicks,ctr,cpc,frequency,cost_per_result,results,purchase_roas,actions';
+        $basic = 'spend,impressions,reach,clicks,inline_link_clicks,ctr,inline_link_click_ctr,cpc,frequency,cost_per_result,results,purchase_roas,actions';
         $key = $basic . ',cpm,result_rate,cost_per_objective_result,website_purchase_roas,mobile_app_purchase_roas,objective_results';
         return match ($set) {
             MetricSet::BASIC => $basic,

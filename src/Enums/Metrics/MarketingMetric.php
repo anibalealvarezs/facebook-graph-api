@@ -16,7 +16,9 @@ enum MarketingMetric: string
     case IMPRESSIONS = 'impressions';
     case REACH = 'reach';
     case CLICKS = 'clicks';
+    case INLINE_LINK_CLICKS = 'inline_link_clicks';
     case CTR = 'ctr';
+    case INLINE_LINK_CLICK_CTR = 'inline_link_click_ctr';
     case CPC = 'cpc';
     case CPM = 'cpm';
     case FREQUENCY = 'frequency';
