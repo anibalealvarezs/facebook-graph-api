@@ -3819,14 +3819,32 @@
 
         /**
          * @param string $pageId
+         * @param int $limit
+         * @param string|null $after
+         * @param string|null $fields
          * @return array
          * @throws GuzzleException
          */
-        public function getPageLeadgenForms(string $pageId): array
-        {
+        public function getPageLeadgenForms(
+            string $pageId,
+            int $limit = 100,
+            ?string $after = null,
+            ?string $fields = null
+        ): array {
+            $query = [
+                'limit' => $limit,
+            ];
+            if ($after !== null && $after !== '') {
+                $query['after'] = $after;
+            }
+            if ($fields !== null && $fields !== '') {
+                $query['fields'] = $fields;
+            }
+
             $response = $this->performRequest(
                 method: 'GET',
                 endpoint: $pageId . '/leadgen_forms',
+                query: $query,
                 tokenSample: TokenSample::PAGE
             );
 
@@ -3837,16 +3855,29 @@
          * @param string $formId
          * @param int $limit
          * @param string|null $after
+         * @param string|null $fields
+         * @param array|null $filtering
          * @return array
          * @throws GuzzleException
          */
-        public function getFormLeads(string $formId, int $limit = 100, ?string $after = null): array
-        {
+        public function getFormLeads(
+            string $formId,
+            int $limit = 100,
+            ?string $after = null,
+            ?string $fields = null,
+            ?array $filtering = null
+        ): array {
             $query = [
                 'limit' => $limit,
             ];
-            if ($after) {
+            if ($after !== null && $after !== '') {
                 $query['after'] = $after;
+            }
+            if ($fields !== null && $fields !== '') {
+                $query['fields'] = $fields;
+            }
+            if (!empty($filtering)) {
+                $query['filtering'] = json_encode($filtering);
             }
 
             $response = $this->performRequest(
